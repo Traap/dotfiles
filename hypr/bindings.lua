@@ -20,6 +20,29 @@ local function bind_dispatch(keys, description, ...)
   end
 end
 
+-- Foot paints an opaque background when the client is told it is fullscreen.
+-- Cover the screen in Hyprland and leave the client windowed so alpha stays.
+local function bind_opacity(keys, description)
+  unbind(keys)
+  hl.bind(keys, function()
+    local window = hl.get_active_window()
+    local class = window and window.class or ""
+    if class == "foot" or class == "footclient" then
+      local target = { window = "address:" .. window.address }
+      if (window.fullscreen or 0) == 2 then
+        target.internal = 0
+        target.client = 0
+      else
+        target.internal = 2
+        target.client = 0
+      end
+      hl.dispatch(hl.dsp.window.fullscreen_state(target))
+    else
+      hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+    end
+  end, { description = description })
+end
+
 -- -------------------------------------------------------------------------- }}}
 -- {{{ Launch applications.
 
@@ -30,6 +53,8 @@ bind("SUPER + P", "1 Password", vars.password_manager)
 bind("SUPER + Q", "Kill all", hl.dsp.window.close())
 
 bind("SUPER + RETURN", "Terminal", vars.terminal)
+
+bind_opacity("SUPER + F", "Full screen")
 
 -- Hyprland physical keycode for the / key.
 unbind("SUPER + code:61")
