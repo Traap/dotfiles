@@ -280,6 +280,7 @@ notify() {
 if [[ $# -eq 1 ]]; then
   case "$1" in
         "DataRunner")  toggle_winclass "$1" "$WORKHOME/DataRunner" ;;
+        "Daryn")       toggle_winclass "$1" "$SOUPHOME/daryn" ;;
         "Hyprland")    toggle_winclass "$1" "$DOTHOME/hypr" ;;
         "Neovim")      toggle_winclass "$1" "$GITHOME/nVIM.TRAAP" ;;
         "Paperboy")    toggle_winclass "$1" "$WORKHOME/Paperboy" ;;
@@ -298,6 +299,7 @@ else
   printf '%s\n' \
   "Toggler name required:" \
   "  DataRunner | DataRunner application" \
+  "  Daryn      | Daryh Web application" \
   "  Hyprland   | Hyperland configuraiton" \
   "  Neovim     | Neovim configuration" \
   "  Scratchpad | Daily Journal" \
