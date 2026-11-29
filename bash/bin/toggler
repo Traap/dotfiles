@@ -30,6 +30,22 @@ _winclass=()
 _window_is_hidden=false
 _workspace_id=-1
 
+# Hyprland publishes these from hypr/envs.lua. WSL2 and other launches that
+# never read that file still need the Bash copies before `cd`.
+load_shell_environment() {
+  [[ -n ${SOUPHOME:-} && -n ${GITHOME:-} && -n ${WORKHOME:-} && -n ${WIKIHOME:-} ]] && return
+
+  local bash_home=${BASHHOME:-$(cd -- "$SCRIPT_DIR/.." && pwd)}
+  # shellcheck disable=SC1091
+  source "$bash_home/my_environment"
+  # shellcheck disable=SC1091
+  source "$bash_home/my_functions"
+  # shellcheck disable=SC1091
+  source "$bash_home/my_exports"
+}
+
+load_shell_environment
+
 set_global_variables() {
   _tmuxSession="$1"
   _dir="${2:-$HOME}"

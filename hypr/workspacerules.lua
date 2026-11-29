@@ -9,7 +9,7 @@ local default_launch_on_empty = {
   ["3"] = vars.office,
   ["4"] = vars.terminal .. " -e btop",
   ["5"] = "code-insiders",
-  ["6"] = vars.bin_home .. "/toggler Zero",
+  ["6"] = vars.bin_home .. "/toggler Daryn",
   ["7"] = {
     vars.edge_webapp .. ' "https://teams.microsoft.com/v2/"',
     vars.edge_webapp .. ' "https://owa.ventura.org"',
