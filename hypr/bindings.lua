@@ -38,8 +38,6 @@ unbind("SUPER + ALT + code:61")
 -- Don't use
 unbind("SUPER + SPACE")
 
-bind("SUPER + SLASH", "Launch apps", "omarchy-launch-walker")
-
 bind("SUPER + S", "Screenshot", "omarchy-capture-screenshot")
 
 bind("SUPER + SHIFT + T", "Teams", 'omarchy-launch-or-focus-webapp Teams "https://teams.microsoft.com/v2/"')
@@ -167,15 +165,42 @@ bind_dispatch(
 
 -- Enable and disable the plugin only. Dock visibility stays whatever
 -- shell.json already says, including "hidden".
+--
+-- Super+Slash and Super+Alt+Space open the dock's app grid. That grid is
+-- part of the dock plugin, so while the plugin is off both chords open the
+-- Apps menu, which lists applications without the dock.
+local function dock_plugin_disabled()
+  local home = os.getenv("HOME") or ""
+  local file = io.open(home .. "/.config/omarchy/shell.json", "r")
+  if not file then
+    return false
+  end
+  local text = file:read("*a") or ""
+  file:close()
+  local list = text:match('"disabledPlugins"%s*:%s*%[([^%]]*)%]')
+  return list ~= nil and list:find('"omarchy%.dock"', 1) ~= nil
+end
+
+local function bind_apps_key(disabled)
+  if disabled then
+    bind("SUPER + SLASH", "Launch apps", { menu = "apps" })
+    bind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
+  else
+    bind("SUPER + SLASH", "Launch apps", { ipc = "omarchy.dock.apps" })
+    bind("SUPER + ALT + SPACE", "Apps", { ipc = "omarchy.dock.apps" })
+  end
+end
+
+bind_apps_key(dock_plugin_disabled())
+
 bind("SUPER + D", "Toggle dock", function()
-  hl.exec_cmd([[
-enabled=$(omarchy-shell shell listPlugins | jq -r --arg id omarchy.dock '.[] | select(.id == $id) | .enabled')
-if [ "$enabled" = true ]; then
-  omarchy plugin disable omarchy.dock
-else
-  omarchy plugin enable omarchy.dock
-fi
-]])
+  local disable = not dock_plugin_disabled()
+  bind_apps_key(disable)
+  if disable then
+    hl.exec_cmd("omarchy plugin disable omarchy.dock")
+  else
+    hl.exec_cmd("omarchy plugin enable omarchy.dock")
+  end
 end)
 
 -- ------------------------------------------------------------------------- }}}
