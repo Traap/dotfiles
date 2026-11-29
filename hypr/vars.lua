@@ -1,14 +1,15 @@
 -- Shared command and path defaults for personal Hyprland modules.
 
-local hypr_dir = "~/.config/hypr"
+local home_dirs = require("hypr.home_dirs")()
+local hypr_dir = home_dirs.CFGHOME .. "/hypr"
 
 return {
-  bin_home = "~/git/dotfiles/bash/bin",
+  bin_home = home_dirs.BINHOME,
   browser = "google-chrome-stable",
   editor = os.getenv("EDITOR") or "nvim",
   file_manager = "folio",
   hypr_dir = hypr_dir,
-  local_bin = "~/.local/bin",
+  local_bin = (os.getenv("HOME") or "") .. "/.local/bin",
   office = "libreoffice",
   terminal = os.getenv("TERMINAL") or "foot",
   webapp = "omarchy-launch-webapp",

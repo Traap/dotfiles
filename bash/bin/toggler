@@ -30,8 +30,8 @@ _winclass=()
 _window_is_hidden=false
 _workspace_id=-1
 
-# Hyprland publishes these from hypr/envs.lua. WSL2 and other launches that
-# never read that file still need the Bash copies before `cd`.
+# Hyprland publishes bash/home-dirs from hypr/envs.lua. WSL2 and other
+# launches that never read that file still need the Bash copy before `cd`.
 load_shell_environment() {
   [[ -n ${SOUPHOME:-} && -n ${GITHOME:-} && -n ${WORKHOME:-} && -n ${WIKIHOME:-} ]] && return
 
