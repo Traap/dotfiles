@@ -163,3 +163,19 @@ bind_dispatch(
 )
 
 -- ------------------------------------------------------------------------- }}}
+-- {{{ Toggle the dock.
+
+-- Enable and disable the plugin only. Dock visibility stays whatever
+-- shell.json already says, including "hidden".
+bind("SUPER + D", "Toggle dock", function()
+  hl.exec_cmd([[
+enabled=$(omarchy-shell shell listPlugins | jq -r --arg id omarchy.dock '.[] | select(.id == $id) | .enabled')
+if [ "$enabled" = true ]; then
+  omarchy plugin disable omarchy.dock
+else
+  omarchy plugin enable omarchy.dock
+fi
+]])
+end)
+
+-- ------------------------------------------------------------------------- }}}
