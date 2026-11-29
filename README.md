@@ -54,8 +54,8 @@ bind -f ~/.inputrc
 
 ## Session bindings
 
-`sb/sessions.tsv` is the source of truth for shared session bindings.
-Each row is `key|session`.
+`sb/session.csv` is the source of truth for shared session bindings.
+Each row is `key,session`. Spaces around the comma are ignored.
 `bash/bin/generate-session-bindings` generates Bash, tmux, and Hyprland
 configuration from that table.
 

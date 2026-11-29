@@ -8,7 +8,7 @@ if [[ -z ${SESSION_BINDINGS_HOME:-} ]]; then
 fi
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-SOURCE_FILE=$SESSION_BINDINGS_HOME/sessions.tsv
+SOURCE_FILE=$SESSION_BINDINGS_HOME/session.csv
 TEMP_DIR=$(mktemp -d)
 
 trap 'rm -rf -- "$TEMP_DIR"' EXIT
@@ -24,11 +24,22 @@ declare -a SESSIONS=()
 declare -A SEEN_KEYS=()
 declare -A SEEN_SESSIONS=()
 
-# Rows are key|session. A pipe stays visible in the source file.
-while IFS='|' read -r key session extra; do
+# Rows are key,session. Spaces around the comma are ignored.
+trim_field() {
+  local value=$1
+  value=${value#"${value%%[![:space:]]*}"}
+  value=${value%"${value##*[![:space:]]}"}
+  printf '%s' "$value"
+}
+
+while IFS=',' read -r key session extra; do
+  key=$(trim_field "$key")
+  session=$(trim_field "$session")
+  extra=$(trim_field "${extra:-}")
+
   [[ -z $key || $key == \#* ]] && continue
 
-  if [[ -n ${extra:-} || ! $key =~ ^[a-z]$ || ! $session =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]]; then
+  if [[ -n $extra || ! $key =~ ^[a-z]$ || ! $session =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]]; then
     printf 'Invalid session binding: key=%q session=%q extra=%q\n' \
       "$key" "$session" "${extra:-}" >&2
     exit 1
