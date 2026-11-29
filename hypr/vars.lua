@@ -4,7 +4,7 @@ local hypr_dir = "~/.config/hypr"
 
 return {
   bin_home = "~/git/dotfiles/bash/bin",
-  browser = "chromium",
+  browser = "google-chrome-stable",
   editor = os.getenv("EDITOR") or "nvim",
   file_manager = "folio",
   hypr_dir = hypr_dir,
