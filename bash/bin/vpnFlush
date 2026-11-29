@@ -9,14 +9,17 @@ set -euo pipefail
 # vpnConnect stores the VPN password in a mode 600 temp file and runs
 # snx-rs through sudo.  A killed session can leave that file, the snx-xfrm
 # device, and kernel IPSec state behind.  snx-rs names its IPSec device
-# snx-xfrm and keeps keepalive routes in table 18234.
+# snx-xfrm and installs every tunnel route in table 18000.  Policy rules
+# that select that table use priority 18000 for the split-tunnel exclusion
+# and priorities 18233 and 18234 for the SCV and keepalive UDP ports.
+# 18234 is not a routing table.
 #
 # A tunnel can also look connected while it forwards nothing.  Mounts then
 # fail until systemd hits its start limit and stops the automount.  That
 # latch survives until reset-failed.  It does not require a reboot.
 
 VPN_FLUSH_INTERFACE="${VPN_FLUSH_INTERFACE:-snx-xfrm}"
-VPN_FLUSH_ROUTE_TABLE="${VPN_FLUSH_ROUTE_TABLE:-18234}"
+VPN_FLUSH_ROUTE_TABLE="${VPN_FLUSH_ROUTE_TABLE:-18000}"
 VPN_FLUSH_WAIT_SECONDS="${VPN_FLUSH_WAIT_SECONDS:-5}"
 VPN_FLUSH_TMPDIR="${TMPDIR:-/tmp}"
 
@@ -78,8 +81,9 @@ Behavior:
   - Wipes vpnConnect.runtime.* and vpnConnect.snx-rs.* in the temp
     directory.  The runtime file holds the VPN password.
   - Deletes the snx-xfrm interface when it is still present.
-  - Removes routing rules that select table 18234, then flushes that
-    route table.  snx-rs uses this table for IPSec keepalive routes.
+  - Removes routing rules that select table 18000, then flushes that
+    route table.  snx-rs keeps the tunnel routes there.  The keepalive
+    port 18234 is the priority of one of those rules, not the table.
   - Flushes all kernel IPSec states and policies.  This host's only
     XFRM user is snx-rs.  Another IPSec tunnel would be removed too.
   - Flushes the systemd-resolved cache.  A dead tunnel leaves negative
@@ -108,8 +112,9 @@ Options:
       --mounts.
 
   --kernel
-      Remove the tunnel interface, keepalive routes, and IPSec state,
-      then flush the DNS cache.  Do not stop vpnConnect or snx-rs.
+      Remove the tunnel interface, table 18000 routes and rules, and
+      IPSec state, then flush the DNS cache.  Do not stop vpnConnect
+      or snx-rs.
 
   --mounts
       Repair latched CIFS automounts without stopping the VPN.
@@ -124,8 +129,9 @@ Environment:
   VPN_FLUSH_INTERFACE=snx-xfrm
       Interface name snx-rs creates for the IPSec tunnel.
 
-  VPN_FLUSH_ROUTE_TABLE=18234
-      Routing table snx-rs uses for its IPSec keepalive route.
+  VPN_FLUSH_ROUTE_TABLE=18000
+      Routing table snx-rs uses for tunnel routes and the rules that
+      select them.  Priorities 18233 and 18234 are UDP ports, not tables.
 
   VPN_FLUSH_WAIT_SECONDS=5
       How long to wait after each signal for snx-rs to exit and clean
@@ -481,15 +487,20 @@ flush_route_rules() {
   local -a prefs=()
   local pref=""
 
+  declare -A seen_pref=()
   while read -r pref; do
     [[ "$pref" =~ ^[0-9]+$ ]] || continue
+    [[ -n "${seen_pref[$pref]:-}" ]] && continue
+    seen_pref["$pref"]=1
     prefs+=("$pref")
   done < <(ip rule show 2>/dev/null | awk -v table="$VPN_FLUSH_ROUTE_TABLE" '
     {
-      lookup = "lookup " table
-      if ($0 ~ lookup "$" || $0 ~ lookup " ") {
-        split($1, pref, ":")
-        print pref[1]
+      for (i = 1; i < NF; i++) {
+        if ($i == "lookup" && $(i + 1) == table) {
+          split($1, pref, ":")
+          print pref[1]
+          break
+        }
       }
     }
   ')
@@ -513,19 +524,21 @@ flush_kernel() {
   local failed=false
 
   if ip link show dev "$VPN_FLUSH_INTERFACE" >/dev/null 2>&1; then
-    if $DRY_RUN; then
-      info "Would delete interface ${VPN_FLUSH_INTERFACE}."
-    else
-      info "Deleting interface ${VPN_FLUSH_INTERFACE}."
-      run_root ip link del dev "$VPN_FLUSH_INTERFACE" || failed=true
-      CHANGED=true
-    fi
+    # Revert while the link still has a name.  After ip link del, resolved
+    # can no longer find snx-xfrm and the search domains stay behind.
     if command -v resolvectl >/dev/null 2>&1; then
       if $DRY_RUN; then
         info "Would run: sudo -n resolvectl revert ${VPN_FLUSH_INTERFACE}"
       else
         sudo -n resolvectl revert "$VPN_FLUSH_INTERFACE" >/dev/null 2>&1 || true
       fi
+    fi
+    if $DRY_RUN; then
+      info "Would delete interface ${VPN_FLUSH_INTERFACE}."
+    else
+      info "Deleting interface ${VPN_FLUSH_INTERFACE}."
+      run_root ip link del dev "$VPN_FLUSH_INTERFACE" || failed=true
+      CHANGED=true
     fi
   else
     info "No ${VPN_FLUSH_INTERFACE} interface."

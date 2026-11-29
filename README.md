@@ -130,7 +130,8 @@ instead of hanging on the silent DNS path.
 
 `vpnFlush` clears a stuck session so a new `vpnConnect` can start.  It stops
 `vpnConnect` and `snx-rs`, wipes the runtime config and log, deletes
-`snx-xfrm`, and flushes the IPSec state and keepalive routes `snx-rs` adds.
+`snx-xfrm`, and flushes the IPSec state plus the table 18000 routes and
+policy rules `snx-rs` adds.  UDP port 18234 is a rule priority, not that table.
 It also lazy-unmounts CIFS shares under `/mnt`, clears a systemd start-limit
 on those automounts, and starts the automounts again.  The `vpn` tmux session
 is left running.  `vpnFlush --dry-run` prints the actions without changing
