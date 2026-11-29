@@ -7,7 +7,7 @@ end
 local vars = require("hypr.vars")
 
 local sessions = {
-  { key = "D", name = "DataRunner" },
+  { key = "D", name = "Daryn" },
   { key = "N", name = "Neovim" },
   { key = "P", name = "Paperboy" },
   { key = "U", name = "Upgrade" },

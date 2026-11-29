@@ -24,7 +24,8 @@ declare -a SESSIONS=()
 declare -A SEEN_KEYS=()
 declare -A SEEN_SESSIONS=()
 
-while IFS=$'\t' read -r key session extra; do
+# Rows are key|session. A pipe stays visible in the source file.
+while IFS='|' read -r key session extra; do
   [[ -z $key || $key == \#* ]] && continue
 
   if [[ -n ${extra:-} || ! $key =~ ^[a-z]$ || ! $session =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]]; then
