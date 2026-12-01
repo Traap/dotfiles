@@ -142,18 +142,41 @@ __wt_load_worktrunk() {
   __wt_copy_function wt __worktrunk_wt || return 1
 }
 
+# A roots checkout uses one project config, ~/git/worktree/.config/wt.toml.
+# Anywhere else the variable stays unset, so that repository keeps its
+# own .config/wt.toml. Paperboy never reaches this function.
+__wt_project_config() {
+  local config
+  command -v worktree-project-config >/dev/null 2>&1 || return 0
+  config=$(worktree-project-config 2>/dev/null || true)
+  [[ -n $config ]] || return 0
+  printf '%s\n' "$config"
+}
+
+__wt_exec_worktrunk() {
+  local config=$1
+  shift
+  if [[ -n $config ]]; then
+    WORKTRUNK_PROJECT_CONFIG_PATH=$config "$@"
+  else
+    "$@"
+  fi
+}
+
 __wt_use_worktrunk() {
+  local config
   __wt_remember_worktrunk || true
+  config=$(__wt_project_config || true)
   if declare -F __worktrunk_wt >/dev/null; then
-    __worktrunk_wt "$@"
+    __wt_exec_worktrunk "$config" __worktrunk_wt "$@"
     return
   fi
   if declare -F wt >/dev/null && \
       [[ $(declare -f wt) == *WORKTRUNK_DIRECTIVE_CD_FILE* ]]; then
-    \wt "$@"
+    __wt_exec_worktrunk "$config" \wt "$@"
     return
   fi
-  command wt "$@"
+  __wt_exec_worktrunk "$config" command wt "$@"
 }
 
 __wt_use_paperboy() {
