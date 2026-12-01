@@ -132,6 +132,10 @@ git:
         url: git@github.com:Traap/tmux.git
         do_not_delete: true
 
+      - alias: worktree
+        url: git@github.com:Traap/worktree.git
+        do_not_delete: true
+
       - alias: ssh
         url: git@github.com:Traap/ssh.git
         do_not_delete: true

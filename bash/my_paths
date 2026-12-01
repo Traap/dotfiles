@@ -19,6 +19,7 @@ appendToPath "$HOME/bin"
 appendToPath "$HOME/.bin"
 appendToPath "$HOME/.local/bin"
 appendToPath "$BASHHOME/bin"
+appendToPath "${WORKTREEHOME:-$HOME/git/worktree}/bin"
 appendToPath "/opt/mssql-tools/bin"
 
 # NOTE: Don't forget to set wsl_user correctly.
