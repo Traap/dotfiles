@@ -1,66 +1,263 @@
 #!/bin/bash
-# {{{ function: Update system-wide Ruby gems using gem.
+# {{{ Update operating system packages, tools, and Neovim.
+#
+# Worktrunk is installed from the current GitHub release into ~/.local.
+# The installer must not edit shell startup. bash/my_programs loads the
+# integration, so this script does not run wt config shell install.
+
+set -euo pipefail
 
 BINHOME="${BINHOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Print a command, run it, and keep its status.
+#     sayAndDo ends with echo, so a failed command still looks successful.
+
+run_cmd() {
+  local status=0
+  printf '%s\n' "$*"
+  "$@" || status=$?
+  printf '\n'
+  return "${status}"
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Read the version token from a Worktrunk binary.
+
+worktrunkVersion() {
+  local bin="$1"
+  local name="" version=""
+
+  [[ -x ${bin} ]] || return 0
+  read -r name version _ \
+    < <("${bin}" --version 2>/dev/null || true) || true
+  printf '%s\n' "${version}"
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Warn when another wt binary is earlier on PATH.
+
+warnWorktrunkShadow() {
+  local expected="$1"
+  local resolved=""
+
+  resolved="$(command -v wt 2>/dev/null || true)"
+  if [[ -n ${resolved} && "${resolved}" != "${expected}" ]]; then
+    say "${resolved} hides ${expected}."
+  fi
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Update system-wide Ruby gems using gem.
+
 updateRubyGems() {
-  sayAndDo "gem update --system --no-document"
+  if ! "${BINHOME}/programExists" gem; then
+    say "gem is not installed. Skipping Ruby."
+    return 0
+  fi
+
+  run_cmd gem update --system --no-document
 }
 
 # -------------------------------------------------------------------------- }}}
 # {{{ function: Update system-wide Node packages using npm.
 
 updateNode() {
-  sayAndDo "sudo npm update --global"
+  if ! "${BINHOME}/programExists" npm; then
+    say "npm is not installed. Skipping Node."
+    return 0
+  fi
+
+  run_cmd sudo npm update --global
 }
 
 # -------------------------------------------------------------------------- }}}
-# {{{ function: Update system-wide Python packages using pip3.
+# {{{ function: Update outdated system Python packages using pip3.
 
 updatePython() {
-  say "Checking Python for updates."
+  local freeze=""
+  local pkg=""
+  local status=0
+  local -a packages=()
 
-  if [[ -s $(pip3 list --outdated) ]]; then
-    cmd="pip3 list --outdated --format=freeze | grep -v '^\-e' | cut -d = -f 1 | xargs -n1 pip3 install -U"
-    echo $cmd
-    pip3 list --outdated --format=freeze | grep -v '^\-e' | cut -d = -f 1 | xargs -n1 pip3 install -U
-  else
-    echo "Python is already upto date."
+  if ! "${BINHOME}/programExists" pip3; then
+    say "pip3 is not installed. Skipping Python."
+    return 0
   fi
+
+  say "Checking Python for updates."
+  freeze="$(pip3 list --outdated --format=freeze 2>/dev/null || true)"
+
+  while IFS= read -r pkg; do
+    [[ -z "${pkg}" || "${pkg}" == -e* ]] && continue
+    pkg="${pkg%%=*}"
+    [[ -n "${pkg}" ]] && packages+=("${pkg}")
+  done <<<"${freeze}"
+
+  if [[ ${#packages[@]} -eq 0 ]]; then
+    echo "Python is already up to date."
+    return 0
+  fi
+
+  for pkg in "${packages[@]}"; do
+    run_cmd pip3 install -U "${pkg}" || status=1
+  done
+  return "${status}"
 }
 
 # -------------------------------------------------------------------------- }}}
-# {{{ function: Update operating system packages useing apt-get or yay.
-upgrade() {
-  if "$BINHOME"/programExists apt-get; then
+# {{{ function: Install or update Worktrunk from the GitHub release.
+#     ~/.local/bin is already on PATH. A copy in /usr/bin would hide it.
 
-    sayAndDo "sudo apt-get -y upgrade"
-    sayAndDo "sudo apt-get -y update"
-    sayAndDo "sudo npm install --global"
+updateWorktrunk() {
+  local prefix="${WORKTRUNK_PREFIX:-${HOME}/.local}"
+  local bin="${prefix}/bin/wt"
+  local release_root="https://github.com/max-sixty/worktrunk"
+  local latest_url="https://api.github.com/repos/max-sixty/worktrunk"
+  local body="" tag="" current="" installer=""
+  local status=0
 
-  elif "$BINHOME"/programExists pacman; then
-    # Use all cores.
-    if "$BINHOME"/fileExists ~/.bin/main/000*; then
-      sh ~/.bin/main/000*
-    fi
+  latest_url="${latest_url}/releases/latest"
 
-    # Update archlinux and community packages.
-    sayAndDo "env OMARCHY_ALLOW_DIRECT_PACMAN=1 yay -Syu --needed --noconfirm --noprogressbar"
-  else
-    echo "WARNING: Unknown package management system."
-    exit
+  if ! "${BINHOME}/programExists" curl; then
+    say "curl is not installed. Skipping Worktrunk."
+    return 0
   fi
 
-  updateRubyGems
-  updateNode
-  updatePython
+  body="$(
+    curl --proto '=https' --tlsv1.2 -fsSL "${latest_url}"
+  )" || status=$?
 
-  # Reuse external functions.
-  # build Neovim
-  bnvim
+  if [[ ${status} -ne 0 || -z ${body} ]]; then
+    say "Could not read the latest Worktrunk release."
+    return 1
+  fi
 
-  # Update vim and Neovim plugins.
-  updatePlugins
+  tag="$(
+    printf '%s\n' "${body}" \
+      | sed -n 's/^[[:space:]]*"tag_name": *"\([^"]*\)".*/\1/p'
+  )" || status=$?
+  tag="${tag%%$'\n'*}"
+
+  if [[ ${status} -ne 0 ]]; then
+    say "Could not read the Worktrunk release tag."
+    return 1
+  fi
+
+  if [[ -z ${tag} || ! ${tag} =~ ^v[0-9A-Za-z._+-]+$ ]]; then
+    say "Refusing unexpected Worktrunk release tag."
+    return 1
+  fi
+
+  current="$(worktrunkVersion "${bin}")"
+  if [[ ${current} == "${tag}" ]]; then
+    echo "Worktrunk ${tag} is already installed."
+    warnWorktrunkShadow "${bin}"
+    return 0
+  fi
+
+  say "Installing Worktrunk ${tag}."
+  installer="$(mktemp)"
+  release_root="${release_root}/releases/download/${tag}"
+  release_root="${release_root}/worktrunk-installer.sh"
+
+  if ! curl --proto '=https' --tlsv1.2 -fsSL \
+      -o "${installer}" \
+      "${release_root}"
+  then
+    rm -f "${installer}"
+    say "Could not download the Worktrunk installer."
+    return 1
+  fi
+
+  if ! WORKTRUNK_NO_MODIFY_PATH=1 \
+      WORKTRUNK_INSTALL_DIR="${prefix}" \
+      sh "${installer}"
+  then
+    rm -f "${installer}"
+    say "Worktrunk ${tag} did not install."
+    return 1
+  fi
+  rm -f "${installer}"
+
+  current="$(worktrunkVersion "${bin}")"
+  if [[ ${current} != "${tag}" ]]; then
+    say "Worktrunk reports ${current:-unknown}, expected ${tag}."
+    return 1
+  fi
+
+  warnWorktrunkShadow "${bin}"
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Update operating system packages using apt-get or yay.
+
+updateOperatingSystem() {
+  local core=""
+  local status=0
+
+  if "${BINHOME}/programExists" apt-get; then
+    # Refresh package lists before applying upgrades.
+    run_cmd sudo apt-get -y update || status=1
+    run_cmd sudo apt-get -y upgrade || status=1
+
+  elif "${BINHOME}/programExists" pacman; then
+    # Use all cores when that helper is present.
+    for core in "${HOME}/.bin/main/"000*; do
+      [[ -f "${core}" ]] || continue
+      run_cmd sh "${core}" || status=1
+    done
+
+    if ! "${BINHOME}/programExists" yay; then
+      echo "WARNING: yay is not installed."
+      return 1
+    fi
+
+    # Update Arch and community packages.
+    run_cmd env OMARCHY_ALLOW_DIRECT_PACMAN=1 \
+      yay -Syu --needed --noconfirm --noprogressbar || status=1
+  else
+    echo "WARNING: Unknown package management system."
+    return 1
+  fi
+
+  return "${status}"
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Build Neovim and update editor plugins.
+
+updateEditors() {
+  local status=0
+
+  if "${BINHOME}/programExists" bnvim; then
+    bnvim || status=1
+  else
+    say "bnvim is not installed. Skipping the Neovim build."
+  fi
+
+  if "${BINHOME}/programExists" updatePlugins; then
+    updatePlugins || status=1
+  else
+    say "updatePlugins is not installed. Skipping plugins."
+  fi
+
+  return "${status}"
+}
+
+# -------------------------------------------------------------------------- }}}
+# {{{ function: Run every update. One failure does not skip the rest.
+
+upgrade() {
+  local status=0
+
+  updateOperatingSystem || status=1
+  updateRubyGems || status=1
+  updateNode || status=1
+  updatePython || status=1
+  updateWorktrunk || status=1
+  updateEditors || status=1
+  return "${status}"
 }
 
 # -------------------------------------------------------------------------- }}}
