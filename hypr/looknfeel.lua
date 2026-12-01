@@ -9,6 +9,9 @@ hl.config({
 
   cursor = {
     hide_on_key_press = true,
+    -- Strix Halo's hardware cursor plane stalls the UltraGear's 5120x2160@165
+    -- DisplayPort link, so the pointer freezes until it is drawn in software.
+    no_hardware_cursors = 1,
   },
 
   decoration = {
