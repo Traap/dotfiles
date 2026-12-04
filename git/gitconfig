@@ -34,6 +34,19 @@
   name  = Traap
 	signingkey = /home/traap/.ssh/DarkKnight.pub
 
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgsign = true
+
+[gpg]
+  program = gpg
+	format = ssh
+
+[push]
+  default = simple
+
 [core]
   autocrlf     = input
   eol          = lf
@@ -41,9 +54,6 @@
   editor       = nvim
   preloadindex = true
   fscache      = true
-
-[push]
-  default = simple
 
 [color]
   ui          = auto
@@ -76,10 +86,6 @@
 [rebase]
   autoSquash = true
 
-[gpg]
-  program = gpg
-	format = ssh
-
 [fetch]
   prune = true
 
@@ -106,7 +112,3 @@
 
 [includeIf "gitdir:/home/traap/gitea/"]
   path = ~/.gitconfig_local_machine
-[commit]
-	gpgsign = true
-[tag]
-	gpgsign = true
