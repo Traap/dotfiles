@@ -9,10 +9,10 @@ set -euo pipefail
 # vpnConnect stores the VPN password in a mode 600 temp file and runs
 # snx-rs through sudo.  A killed session can leave that file, the snx-xfrm
 # device, and kernel IPSec state behind.  snx-rs names its IPSec device
-# snx-xfrm and installs every tunnel route in table 18000.  Policy rules
-# that select that table use priority 18000 for the split-tunnel exclusion
-# and priorities 18233 and 18234 for the SCV and keepalive UDP ports.
-# 18234 is not a routing table.
+# snx-xfrm and installs every tunnel route in table 18000.  That table
+# exists only while those routes do.  Policy rules that select it use
+# priority 18000 for the split-tunnel exclusion and priorities 18233 and
+# 18234 for the SCV and keepalive UDP ports.  18234 is not a routing table.
 #
 # A tunnel can also look connected while it forwards nothing.  Mounts then
 # fail until systemd hits its start limit and stops the automount.  That
@@ -82,8 +82,9 @@ Behavior:
     directory.  The runtime file holds the VPN password.
   - Deletes the snx-xfrm interface when it is still present.
   - Removes routing rules that select table 18000, then flushes that
-    route table.  snx-rs keeps the tunnel routes there.  The keepalive
-    port 18234 is the priority of one of those rules, not the table.
+    route table when snx-rs has created it.  A missing table is not an
+    error.  The keepalive port 18234 is the priority of one of those
+    rules, not the table.
   - Flushes all kernel IPSec states and policies.  This host's only
     XFRM user is snx-rs.  Another IPSec tunnel would be removed too.
   - Flushes the systemd-resolved cache.  A dead tunnel leaves negative
@@ -520,6 +521,36 @@ flush_route_rules() {
   done
 }
 
+# snx-rs creates table 18000 only after it installs a tunnel route.
+# iproute2 exits 2 with "FIB table does not exist" when that table was
+# never created, and one flush of both families stops at the first
+# missing family.  Check and flush each family on its own.
+flush_route_table() {
+  local family=""
+  local out=""
+  local found=false
+
+  for family in 4 6; do
+    if out="$(ip "-${family}" route show table "$VPN_FLUSH_ROUTE_TABLE" 2>&1)"; then
+      found=true
+      if $DRY_RUN; then
+        info "Would flush IPv${family} route table ${VPN_FLUSH_ROUTE_TABLE}."
+        continue
+      fi
+      info "Flushing IPv${family} route table ${VPN_FLUSH_ROUTE_TABLE}."
+      run_root ip "-${family}" route flush table "$VPN_FLUSH_ROUTE_TABLE" || return 1
+    elif [[ "$out" != *"FIB table does not exist"* ]]; then
+      fail "Could not read IPv${family} route table ${VPN_FLUSH_ROUTE_TABLE}."
+      printf '%s\n' "$out" >&2
+      return 1
+    fi
+  done
+
+  if ! $found; then
+    info "No route table ${VPN_FLUSH_ROUTE_TABLE}."
+  fi
+}
+
 flush_kernel() {
   local failed=false
 
@@ -545,8 +576,7 @@ flush_kernel() {
   fi
 
   flush_route_rules || failed=true
-  info "Flushing route table ${VPN_FLUSH_ROUTE_TABLE}."
-  run_root ip route flush table "$VPN_FLUSH_ROUTE_TABLE" || failed=true
+  flush_route_table || failed=true
   info "Flushing kernel IPSec state and policy."
   run_root ip xfrm state flush || failed=true
   run_root ip xfrm policy flush || failed=true
