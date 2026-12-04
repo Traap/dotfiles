@@ -121,19 +121,18 @@ if  [[ $# -eq 1 ]]; then
     # {{{ Create Daryn session
 
     "Daryn")
-      WORKDIR="$SOUPHOME/daryn"
-      tmux new-session   -s "$SESSION"   -c "$WORKDIR" -n 'Master'    -d
-      tmux split-window  -t "$SESSION":1 -c "$WORKDIR" -h
-      tmux new-window    -t "$SESSION":2 -c "$WORKDIR" -n 'Notebook' -d
-      tmux new-window    -t "$SESSION":3 -c "$WORKDIR" -n 'Spare00' -d
-      tmux new-window    -t "$SESSION":4 -c "$WORKDIR" -n 'Spare01'  -d
+      WORKDIR="$SOUPHOME"
+      tmux new-session   -s "$SESSION"   -c "$GITHOME/wiki" -n 'Notebook' -d
+      tmux new-window    -t "$SESSION":2 -c "$WORKDIR/daryn" -n 'Daryn' -d
+      tmux new-window    -t "$SESSION":3 -c "$WORKDIR/amber" -n 'Amber' -d
+      tmux new-window    -t "$SESSION":4 -c "$WORKDIR/docbld" -n 'docbld' -d
+      tmux new-window    -t "$SESSION":5 -c "$WORKDIR/git-client" -n 'git-client'  -d
+      tmux new-window    -t "$SESSION":5 -c "$WORKDIR/tlc-article" -n 'tlc-article'  -d
 
-      tmux send-keys     -t "$SESSION":2   "$EDITOR $GITHOME/wiki/index.md" Enter
-      tmux send-keys     -t "$SESSION":1.2 "grok" Enter
-      tmux send-keys     -t "$SESSION":1.1 "bin/dev && wt list" Enter
+      tmux send-keys     -t "$SESSION":2 "bin/dev && wt list" Enter
+      tmux send-keys     -t "$SESSION":1   "$EDITOR $GITHOME/wiki/index.md" Enter
 
       tmux select-window -t "$SESSION":1
-      tmux select-pane   -t "$SESSION":1.1
       ;;
 
     # ---------------------------------------------------------------------- }}}
