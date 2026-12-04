@@ -32,6 +32,7 @@
 [user]
   email = gary.a.howard@mac.com
   name  = Traap
+	signingkey = /home/traap/.ssh/DarkKnight.pub
 
 [core]
   autocrlf     = input
@@ -77,6 +78,7 @@
 
 [gpg]
   program = gpg
+	format = ssh
 
 [fetch]
   prune = true
@@ -104,3 +106,7 @@
 
 [includeIf "gitdir:/home/traap/gitea/"]
   path = ~/.gitconfig_local_machine
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
