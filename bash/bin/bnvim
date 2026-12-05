@@ -18,10 +18,22 @@ fi
 
 # -------------------------------------------------------------------------- }}}
 # {{{ Build and install neovim.
+#
+# Compile as the user. `sudo make install` runs the compile as root, so
+# build/ and .deps end up owned by root and later builds cannot write them.
+# sudo is only for copying the binary into /usr/local.
 
 echo "Build neovim."
 cd "${cloneDir}/neovim" || exit
-sudo make CMAKE_BUILD_TYPE=Release CMAKE_EXTRA_FLAGS="-G Ninja" install
+
+for dir in build .deps; do
+  if [[ -e ${dir} && "$(stat -c %u "${dir}")" != "$(id -u)" ]]; then
+    sudo chown -R "$(id -un):$(id -gn)" "${dir}" || exit
+  fi
+done
+
+make CMAKE_BUILD_TYPE=Release CMAKE_EXTRA_FLAGS="-G Ninja" || exit
+sudo cmake --install build || exit
 sudo strip /usr/local/bin/nvim
 
 # -------------------------------------------------------------------------- }}}
