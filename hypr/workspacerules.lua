@@ -11,8 +11,8 @@ local default_launch_on_empty = {
   ["5"] = "code-insiders",
   ["6"] = vars.bin_home .. "/toggler Daryn",
   ["7"] = {
-    vars.edge_webapp .. ' "https://teams.microsoft.com/v2/"',
-    vars.edge_webapp .. ' "https://owa.ventura.org"',
+    vars.webapp .. ' "https://teams.microsoft.com/v2/"',
+    vars.webapp .. ' "https://owa.ventura.org"',
   },
   ["8"] = vars.browser .. " --new-window https://www.github.com/Traap/",
   ["9"] = vars.webapp .. ' "https://www.kingjamesbibleonline.org"',
@@ -22,8 +22,8 @@ local default_launch_on_empty = {
 -- Customize these commands for GSA-AXA89M without changing other hosts.
 local gsa_axa89m_launch_on_empty = {
   ["1"] = {
-    vars.edge_webapp .. ' "https://teams.microsoft.com/v2/"',
-    vars.edge_webapp .. ' "https://owa.ventura.org"',
+    vars.webapp .. ' "https://teams.microsoft.com/v2/"',
+    vars.webapp .. ' "https://owa.ventura.org"',
   },
   ["2"] = vars.file_manager,
   ["3"] = vars.webapp .. ' Email "https://app.hey.com"',
