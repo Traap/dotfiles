@@ -20,7 +20,8 @@ __guarded_source() {
   local guard
 
   # Derive a valid guard name from the basename of "$file"
-  guard="$(basename "$file" | tr -c '[:alnum:]_' '_')"
+  guard="${file##*/}"
+  guard="${guard//[^[:alnum:]_]/_}_"
 
   # Skip everything if the guard has already been run.
   if declare -p "$guard" &>/dev/null; then
