@@ -7,7 +7,6 @@ if (( EUID != 0 )); then
   exit 1
 fi
 
-AD_USER="${AD_USER:-135272}"
 BACKUP="/etc/fstab.codex-backup-$(date +%Y%m%d-%H%M%S)"
 TMP_FSTAB="$(mktemp)"
 
@@ -16,26 +15,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p /mnt/h /mnt/i /mnt/o /mnt/s /mnt/y /mnt/z
+mkdir -p /mnt/g /mnt/h
 cp -a /etc/fstab "$BACKUP"
 
 awk '
-  BEGIN { skip = 0 }
-  /^# County AD CIFS shares\./ { skip = 1; next }
-  skip && /^\/\/gsa-/ { next }
-  skip && NF == 0 { skip = 0; next }
+  $2 == "/mnt/g" || $2 == "/mnt/h" { next }
   { print }
 ' /etc/fstab > "$TMP_FSTAB"
 
 cat >> "$TMP_FSTAB" <<EOF
 
-# County AD CIFS shares. mountUp supplies Kerberos, UID, GID, and mode options at mount time.
-//gsa-fs02/GSA/Users/${AD_USER}	/mnt/h	cifs	noauto,nofail,_netdev	0 0
-//gsa-fs02/gsa	/mnt/i	cifs	noauto,nofail,_netdev	0 0
-//gsa-oms/HotFolder	/mnt/o	cifs	noauto,nofail,_netdev	0 0
-//gsa-fs02/gsa/BUSINESS_SUPPORT/Scan\040Center/Oversized\040Scan\040Data	/mnt/s	cifs	noauto,nofail,_netdev	0 0
-//gsa-fs01	/mnt/y	cifs	noauto,nofail,_netdev	0 0
-//gsa-fs01	/mnt/z	cifs	noauto,nofail,_netdev	0 0
+//nascfs02.ent.co.ventura.ca.us/ret/common	/mnt/g	cifs	sec=krb5,cruid=1000,uid=1000,gid=1000,file_mode=0660,dir_mode=0770,vers=3.1.1,upcall_target=mount,_netdev,x-systemd.automount,noauto,x-systemd.idle-timeout=60	0 0
+//nascfs02.ent.co.ventura.ca.us/ret/common/Users/135272	/mnt/h	cifs	sec=krb5,cruid=1000,uid=1000,gid=1000,file_mode=0660,dir_mode=0770,vers=3.1.1,upcall_target=mount,_netdev,x-systemd.automount,noauto,x-systemd.idle-timeout=60	0 0
 EOF
 
 install -m 0644 "$TMP_FSTAB" /etc/fstab

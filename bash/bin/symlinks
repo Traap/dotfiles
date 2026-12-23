@@ -28,6 +28,13 @@ createSymLinks() {
     mkdir -p ~/.config
     mkdir -p ~/.local/share/applications
     mkdir -p ~/.config/systemd/user/timers.target.wants
+    mkdir -p ~/.codex/skills
+
+    # Codex skills
+    ln -fsv ~/git/dotfiles/agents/skills/omarchy-polkit \
+      ~/.codex/skills/omarchy-polkit
+    ln -fsv ~/git/dotfiles/agents/skills/worktree-workflow \
+      ~/.codex/skills/worktree-workflow
 
     # Symlinks at .config
     ln -fsv ~/git/dotfiles/Thunar                 ~/.config/Thunar
@@ -144,6 +151,10 @@ deleteSymLinks() {
     rm -fv ~/.config/systemd/user/ad-connect.timer
     rm -fv ~/.config/systemd/user/timers.target.wants/ad-connect.timer
     rm -rfv ~/.config/yazi
+
+    # Codex skills
+    rm -fv ~/.codex/skills/omarchy-polkit
+    rm -fv ~/.codex/skills/worktree-workflow
 
     # Symlinks at $HOME
     rm -rfv ~/.bash_logout

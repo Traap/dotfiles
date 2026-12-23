@@ -564,6 +564,7 @@ klist || warn "No active Kerberos tickets."
 
 if "$BINHOME"/is_bare_metal; then
   if "$BINHOME"/hostName "GSA-M98AXA"; then
+     "$BINHOME"/mountUp g
      "$BINHOME"/mountUp i
      "$BINHOME"/mountUp h
      "$BINHOME"/mountUp o
