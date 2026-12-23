@@ -63,14 +63,6 @@ unbind("SUPER + ALT + code:61")
 -- Don't use
 unbind("SUPER + SPACE")
 
-bind("SUPER + S", "Screenshot", "omarchy-capture-screenshot")
-
-bind("SUPER + SHIFT + T", "Teams", 'omarchy-launch-or-focus-webapp Teams "https://teams.microsoft.com/v2/"')
-
-bind("SUPER + T", "Outlook", 'omarchy-launch-or-focus-webapp Outlook "https://outlook.office365.com/mail"')
-
-bind("SUPER + V", "OBS", "obs")
-
 bind("SUPER + W", "Browser", vars.browser)
 
 bind("SUPER + CTRL + R", "Hyprland reload", "hyprctl reload")
