@@ -1,187 +1,96 @@
 #!/usr/bin/env bash
-# {{{ Check arguments passed to this script.
 
-# Arguments:
-# $1 - check for the exact value
+dotfiles="$HOME/git/dotfiles"
 
-createSymLinksFlag=0
-deleteSymLinksFlag=1
+# Each row lists the source followed by the destination.
+links=(
+  "$dotfiles/agents/skills/omarchy-polkit" "$HOME/.codex/skills/omarchy-polkit"
+  "$dotfiles/agents/skills/worktree-workflow" "$HOME/.codex/skills/worktree-workflow"
+  "$dotfiles/Thunar" "$HOME/.config/Thunar"
+  "$dotfiles/alacritty" "$HOME/.config/alacritty"
+  "$dotfiles/autostart" "$HOME/.config/autostart"
+  "$dotfiles/bspwm" "$HOME/.config/bspwm"
+  "$dotfiles/dconf" "$HOME/.config/dconf"
+  "$dotfiles/foot" "$HOME/.config/foot"
+  "$dotfiles/dunst" "$HOME/.config/dunst"
+  "$dotfiles/fuzzel" "$HOME/.config/fuzzel"
+  "$dotfiles/gits" "$HOME/.config/gits"
+  "$dotfiles/ghostty" "$HOME/.config/ghostty"
+  "$dotfiles/hypr" "$HOME/.config/hypr"
+  "$dotfiles/kitty" "$HOME/.config/kitty"
+  "$dotfiles/mako" "$HOME/.config/mako"
+  "$dotfiles/neofetch" "$HOME/.config/neofetch"
+  "$dotfiles/omarchy/shell.json" "$HOME/.config/omarchy/shell.json"
+  "$dotfiles/omarchy/shell.toml" "$HOME/.config/omarchy/shell.toml"
+  "$dotfiles/omarchy/plugins" "$HOME/.config/omarchy/plugins"
+  "$dotfiles/pamac" "$HOME/.config/pamac"
+  "$dotfiles/picom" "$HOME/.config/picom"
+  "$dotfiles/polybar" "$HOME/.config/polybar"
+  "$dotfiles/remmina" "$HOME/.config/remmina"
+  "$dotfiles/applications/org.remmina.Remmina.desktop" "$HOME/.local/share/applications/org.remmina.Remmina.desktop"
+  "$dotfiles/rofi" "$HOME/.config/rofi"
+  "$dotfiles/sk/screenkey.json" "$HOME/.config/screenkey.json"
+  "$dotfiles/sb" "$HOME/.config/session_bindings"
+  "$dotfiles/starship/starship.toml" "$HOME/.config/starship.toml"
+  "$dotfiles/sxhkd" "$HOME/.config/sxhkd"
+  "$dotfiles/volumeicon" "$HOME/.config/volumeicon"
+  "$dotfiles/wallpaper" "$HOME/.config/wallpaper"
+  "$dotfiles/walker" "$HOME/.config/walker"
+  "$dotfiles/waybar" "$HOME/.config/waybar"
+  "$dotfiles/wezterm" "$HOME/.config/wezterm"
+  "$dotfiles/wlogout" "$HOME/.config/wlogout"
+  "$dotfiles/wofi" "$HOME/.config/wofi"
+  "$dotfiles/wofifull" "$HOME/.config/wofifull"
+  "$dotfiles/swaylock" "$HOME/.config/swaylock"
+  "$dotfiles/systemd/user/ad-connect.service" "$HOME/.config/systemd/user/ad-connect.service"
+  "$dotfiles/systemd/user/ad-connect.timer" "$HOME/.config/systemd/user/ad-connect.timer"
+  # Enable the installed timer when the user manager starts timers.target.
+  "../ad-connect.timer" "$HOME/.config/systemd/user/timers.target.wants/ad-connect.timer"
+  "$dotfiles/yazi" "$HOME/.config/yazi"
+  "$HOME/git/nvim.traap" "$HOME/.config/nvim"
+  "$HOME/git/tmux" "$HOME/.config/tmux"
+  "$dotfiles/bash/bash_logout" "$HOME/.bash_logout"
+  "$dotfiles/bash/bash_profile" "$HOME/.bash_profile"
+  "$dotfiles/bash/bashrc" "$HOME/.bashrc"
+  "$dotfiles/bash/dircolors" "$HOME/.dircolors"
+  "$dotfiles/bash/inputrc" "$HOME/.inputrc"
+  "$dotfiles/bash/xinitrc" "$HOME/.xinitrc"
+  "$dotfiles/git/gitconfig" "$HOME/.gitconfig"
+  "$dotfiles/git/gitignore_global" "$HOME/.gitignore_global"
+  "$dotfiles/latex/latexmkrc" "$HOME/.latexmkrc"
+  "$HOME/git/ssh" "$HOME/.ssh"
+  "$HOME/git/ssh/config.vim" "$HOME/.config.vim"
+  "$HOME/git/tmux/tmux.conf" "$HOME/.tmux.conf"
+  "$HOME/git/vim" "$HOME/.vim"
+  "$HOME/git/vim/vimrc" "$HOME/.vimrc"
+)
 
-case $1 in
-  --create)
-    createSymLinksFlag=1
-    ;;
-  --delete)
-    deleteSymLinksFlag=1
-    ;;
-  *)
-    createSymLinksFlag=1
-    deleteSymLinksFlag=1
-    ;;
-esac
-
-# -------------------------------------------------------------------------- }}}
-# {{{ Create symbolic links
-createSymLinks() {
-  if [[ $createSymLinksFlag == 1 ]]; then
-    echo "Creating symbolic links."
-    mkdir -p ~/.config
-    mkdir -p ~/.local/share/applications
-    mkdir -p ~/.config/systemd/user/timers.target.wants
-    mkdir -p ~/.codex/skills
-
-    # Codex skills
-    ln -fsv ~/git/dotfiles/agents/skills/omarchy-polkit \
-      ~/.codex/skills/omarchy-polkit
-    ln -fsv ~/git/dotfiles/agents/skills/worktree-workflow \
-      ~/.codex/skills/worktree-workflow
-
-    # Symlinks at .config
-    ln -fsv ~/git/dotfiles/Thunar                 ~/.config/Thunar
-    ln -fsv ~/git/dotfiles/alacritty              ~/.config/alacritty
-    ln -fsv ~/git/dotfiles/autostart              ~/.config/autostart
-    ln -fsv ~/git/dotfiles/bspwm                  ~/.config/bspwm
-    ln -fsv ~/git/dotfiles/dconf                  ~/.config/dconf
-    ln -fsv ~/git/dotfiles/foot                   ~/.config/foot
-    ln -fsv ~/git/dotfiles/dunst                  ~/.config/dunst
-    ln -fsv ~/git/dotfiles/fuzzel                 ~/.config/fuzzel
-    ln -fsv ~/git/dotfiles/gits                   ~/.config/gits
-    ln -fsv ~/git/dotfiles/ghostty                ~/.config/ghostty
-    ln -fsv ~/git/dotfiles/hypr                   ~/.config/hypr
-    ln -fsv ~/git/dotfiles/kitty                  ~/.config/kitty
-    ln -fsv ~/git/dotfiles/mako                   ~/.config/mako
-    ln -fsv ~/git/dotfiles/neofetch               ~/.config/neofetch
-    ln -fsv ~/git/dotfiles/omarchy/shell.json     ~/.config/omarchy/shell.json
-    ln -fsv ~/git/dotfiles/omarchy/shell.toml     ~/.config/omarchy/shell.toml
-    ln -fsv ~/git/dotfiles/omarchy/plugins        ~/.config/omarchy/plugins
-    ln -fsv ~/git/dotfiles/pamac                  ~/.config/pamac
-    ln -fsv ~/git/dotfiles/picom                  ~/.config/picom
-    ln -fsv ~/git/dotfiles/polybar                ~/.config/polybar
-    ln -fsv ~/git/dotfiles/remmina                ~/.config/remmina
-    ln -fsv ~/git/dotfiles/applications/org.remmina.Remmina.desktop \
-      ~/.local/share/applications/org.remmina.Remmina.desktop
-    ln -fsv ~/git/dotfiles/rofi                   ~/.config/rofi
-    ln -fsv ~/git/dotfiles/sk/screenkey.json      ~/.config/screenkey.json
-    ln -fsv ~/git/dotfiles/sb                     ~/.config/session_bindings
-    ln -fsv ~/git/dotfiles/starship/starship.toml ~/.config/starship.toml
-    ln -fsv ~/git/dotfiles/sxhkd                  ~/.config/sxhkd
-    ln -fsv ~/git/dotfiles/volumeicon             ~/.config/volumeicon
-    ln -fsv ~/git/dotfiles/wallpaper              ~/.config/wallpaper
-    ln -fsv ~/git/dotfiles/walker                 ~/.config/walker
-    ln -fsv ~/git/dotfiles/waybar                 ~/.config/waybar
-    ln -fsv ~/git/dotfiles/wezterm                ~/.config/wezterm
-    ln -fsv ~/git/dotfiles/wlogout                ~/.config/wlogout
-    ln -fsv ~/git/dotfiles/wofi                   ~/.config/wofi
-    ln -fsv ~/git/dotfiles/wofifull               ~/.config/wofifull
-    ln -fsv ~/git/dotfiles/swaylock               ~/.config/swaylock
-    ln -fsv ~/git/dotfiles/systemd/user/ad-connect.service \
-      ~/.config/systemd/user/ad-connect.service
-    ln -fsv ~/git/dotfiles/systemd/user/ad-connect.timer \
-      ~/.config/systemd/user/ad-connect.timer
-    ln -fsv ../ad-connect.timer \
-      ~/.config/systemd/user/timers.target.wants/ad-connect.timer
-    ln -fsv ~/git/dotfiles/yazi                   ~/.config/yazi
-    ln -fsv ~/git/nvim.traap                      ~/.config/nvim
-    ln -fsv ~/git/tmux                            ~/.config/tmux
-
-    # Symlinks at $HOME
-    ln -fsv ~/git/dotfiles/bash/bash_logout       ~/.bash_logout
-    ln -fsv ~/git/dotfiles/bash/bash_profile      ~/.bash_profile
-    ln -fsv ~/git/dotfiles/bash/bashrc            ~/.bashrc
-    ln -fsv ~/git/dotfiles/bash/dircolors          ~/.dircolors
-    ln -fsv ~/git/dotfiles/bash/inputrc            ~/.inputrc
-    ln -fsv ~/git/dotfiles/bash/xinitrc            ~/.xinitrc
-    ln -fsv ~/git/dotfiles/git/gitconfig           ~/.gitconfig
-    ln -fsv ~/git/dotfiles/git/gitignore_global    ~/.gitignore_global
-    ln -fsv ~/git/dotfiles/latex/latexmkrc         ~/.latexmkrc
-    ln -fsv ~/git/ssh                              ~/.ssh
-    ln -fsv ~/git/ssh/config.vim                   ~/.config.vim
-    ln -fsv ~/git/tmux/tmux.conf                   ~/.tmux.conf
-    ln -fsv ~/git/vim                              ~/.vim
-    ln -fsv ~/git/vim/vimrc                        ~/.vimrc
+status=0
+echo "Deleting symbolic links."
+for ((i = 1; i < ${#links[@]}; i += 2)); do
+  destination=${links[i]}
+  if [[ -L $destination ]]; then
+    rm -fv -- "$destination" || status=1
   fi
-}
+done
 
-# -------------------------------------------------------------------------- }}}
-# {{{ Delete symbolic links
+if [[ $1 == --delete ]]; then
+  exit "$status"
+fi
 
-deleteSymLinks() {
-  if [[ $deleteSymLinksFlag == 1 ]]; then
-    echo "Deleting symbolic links."
+echo "Creating symbolic links."
+for ((i = 0; i < ${#links[@]}; i += 2)); do
+  source=${links[i]}
+  destination=${links[i+1]}
 
-    # Symlinks at .config
-    rm -rfv ~/.config/Thunar
-    rm -rfv ~/.config/alacritty
-    rm -rfv ~/.config/autostart
-    rm -rfv ~/.config/bspwm
-    rm -rfv ~/.config/dconf
-    rm -rfv ~/.config/dunst
-    rm -rfv ~/.config/foot
-    rm -rfv ~/.config/fuzzel
-    rm -rfv ~/.config/gits
-    rm -rfv ~/.config/ghostty
-    rm -rfv ~/.config/hypr
-    rm -rfv ~/.config/kitty
-    rm -rfv ~/.config/mako
-    rm -rfv ~/.config/nvim
-    rm -rfv ~/.config/neofetch
-    rm -rfv ~/.config/omarchy/plugins
-    rm -rfv ~/.config/omarchy/shell.json
-    rm -rfv ~/.config/omarchy/shell.toml
-    rm -rfv ~/.config/pamac
-    rm -rfv ~/.config/picom
-    rm -rfv ~/.config/polybar
-    rm -rfv ~/.config/remmina
-    rm -rfv ~/.config/rofi
-    rm -rfv ~/.config/screenkey.json
-    rm -rfv ~/.config/session_bindings
-    rm -rfv ~/.config/starship
-    rm -rfv ~/.config/sxhkd
-    rm -rfv ~/.config/tmux
-    rm -rfv ~/.config/volumeicon
-    rm -rfv ~/.config/walker
-    rm -rfv ~/.config/wallpaper
-    rm -rfv ~/.config/waybar
-    rm -rfv ~/.config/wezterm
-    rm -rfv ~/.config/wlogout
-    rm -rfv ~/.config/wofi
-    rm -rfv ~/.config/wofifull
-    rm -rfv ~/.config/swaylock
-    rm -fv ~/.config/systemd/user/ad-connect.service
-    rm -fv ~/.config/systemd/user/ad-connect.timer
-    rm -fv ~/.config/systemd/user/timers.target.wants/ad-connect.timer
-    rm -rfv ~/.config/yazi
-
-    # Codex skills
-    rm -fv ~/.codex/skills/omarchy-polkit
-    rm -fv ~/.codex/skills/worktree-workflow
-
-    # Symlinks at $HOME
-    rm -rfv ~/.bash_logout
-    rm -rfv ~/.bash_profile
-    rm -rfv ~/.bashrc
-    rm -rfv ~/.bashrc_personal
-    rm -rfv ~/.config.vim
-    rm -rfv ~/.dircolors
-    rm -rfv ~/.gitconfig
-    rm -rfv ~/.gitignore_global
-    rm -rfv ~/.inputrc
-    rm -rfv ~/.latexmkrc
-    # rm -rfv ~/.mailcap
-    # rm -rfv ~/.muttrc
-    rm -rfv ~/.ssh
-    rm -rfv ~/.tmux.conf
-    rm -rfv ~/.vim
-    rm -rfv ~/.vimrc
-    rm -rfv ~/.xinitrc
-    rm -rfv ~/.zshrc
+  if [[ -e $destination && ! -L $destination ]]; then
+    printf 'Cannot create symbolic link at %s because the path already exists.\n' "$destination" >&2
+    status=1
+  elif mkdir -p -- "${destination%/*}"; then
+    ln -fsnv -- "$source" "$destination" || status=1
+  else
+    status=1
   fi
-}
+done
 
-# -------------------------------------------------------------------------- }}}
-# {{{ The stage is set ... start the show!!!
-
-deleteSymLinks
-createSymLinks
-
-# -------------------------------------------------------------------------- }}}
+exit "$status"
