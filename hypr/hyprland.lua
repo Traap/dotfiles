@@ -3,14 +3,15 @@
 -- Omarchy's bootstrap keeps path setup out of this user config.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
--- Load Omarchy defaults, excluding default.hypr.autostart so this config can
--- own monitor setup without omarchy-hyprland-monitor-watch changing it later.
+-- Load Omarchy defaults alongside the personal startup services.
 require("default.hypr.helpers")
 local require_optional = require("default.hypr.require_optional")
 
--- Stock tiling bindings call o.workspaces. Loading
--- default.hypr.monitor-workspaces would also put each monitor on its own
--- workspace block and fight hypr.monitors, so these stay global workspaces 1-10.
+-- Omarchy detects connected displays. Keep workspace IDs 1-10 global so
+-- personal bindings and workspace app launches work from any monitor.
+require("default.hypr.monitors")
+
+-- Stock tiling bindings use this global-workspace adapter.
 --
 -- monitor-settings still calls o.workspaces.identities() to match a saved
 -- display-panel choice to the physical monitor. That is the same naming
@@ -121,7 +122,6 @@ require("hypr.envs")
 require("hypr.looknfeel")
 require("hypr.bindings")
 require("hypr.input")
-require("hypr.monitors")
 require("hypr.windowrules")
 require("hypr.workspacerules")
 require("hypr.autostart")
