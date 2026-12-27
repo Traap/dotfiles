@@ -1,9 +1,8 @@
 -- Keep workspaces persistent and launch preferred apps on empty activation.
 
 local vars = require("hypr.vars")
-local monitor_profile = require("hypr.monitor_profile")
 
-local default_launch_on_empty = {
+local launch_on_empty = {
   ["1"] = vars.webapp .. ' "https://app.hey.com"',
   ["2"] = vars.file_manager,
   ["3"] = vars.office,
@@ -18,31 +17,6 @@ local default_launch_on_empty = {
   ["9"] = vars.webapp .. ' "https://www.kingjamesbibleonline.org"',
   ["10"] = vars.webapp .. ' "https://chatgpt.com"',
 }
-
--- Customize these commands for GSA-AXA89M without changing other hosts.
-local gsa_axa89m_launch_on_empty = {
-  ["1"] = {
-    vars.webapp .. ' "https://teams.microsoft.com/v2/"',
-    vars.webapp .. ' "https://owa.ventura.org"',
-  },
-  ["2"] = vars.file_manager,
-  ["3"] = vars.webapp .. ' Email "https://app.hey.com"',
-  ["4"] = vars.bin_home .. "/toggler Upgrade",
-  ["5"] = {
-    "code-insiders",
-    vars.browser .. " --new-window http://localhost:3001",
-  },
-  ["6"] = vars.bin_home .. "/toggler Paperboy",
-  ["7"] = vars.bin_home .. "/toggler Work",
-  ["8"] = vars.browser .. " --new-window https://www.github.com/Traap/",
-  ["9"] = vars.webapp .. ' "https://www.kingjamesbibleonline.org"',
-  ["10"] = vars.webapp .. ' "https://chatgpt.com"',
-}
-
-local launch_on_empty = default_launch_on_empty
-if monitor_profile.detected_hostname() == "GSA-AXA89M" then
-  launch_on_empty = gsa_axa89m_launch_on_empty
-end
 
 local function workspace_rule(spec)
   spec.persistent = true
