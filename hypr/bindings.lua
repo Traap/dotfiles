@@ -46,13 +46,9 @@ end
 -- -------------------------------------------------------------------------- }}}
 -- {{{ Launch applications.
 
-bind("SUPER + N", "File Manager", vars.file_manager)
+bind("SUPER + N", "File manager", { omarchy = "files" })
 
 bind("SUPER + P", "1 Password", vars.password_manager)
-
-bind("SUPER + Q", "Kill all", hl.dsp.window.close())
-
-bind("SUPER + RETURN", "Terminal", vars.terminal)
 
 bind_opacity("SUPER + F", "Full screen")
 
@@ -63,7 +59,7 @@ unbind("SUPER + ALT + code:61")
 -- Don't use
 unbind("SUPER + SPACE")
 
-bind("SUPER + W", "Browser", vars.browser)
+bind("SUPER + W", "Browser", { omarchy = "browser" })
 
 bind("SUPER + CTRL + R", "Hyprland reload", "hyprctl reload")
 
