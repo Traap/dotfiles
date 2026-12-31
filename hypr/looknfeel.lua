@@ -49,6 +49,13 @@ hl.config({
     resize_on_border = true,
   },
 
+  -- Keep a lone tiled window centered at about 65% of the current ultrawide
+  -- screen width and the full usable height. The fixed aspect ratio scales
+  -- with workspace height on narrower laptop displays.
+  layout = {
+    single_window_aspect_ratio = { 1.56, 1 },
+  },
+
   master = {
     new_status = "slave",
   },

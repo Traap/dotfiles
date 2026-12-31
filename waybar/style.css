@@ -7,7 +7,7 @@
 @define-color maroon    #ee99a0;
 
 * {
-  color: @lavendar;
+  color: @lavender;
 
   border-radius: 0;
   border: none;
@@ -24,6 +24,7 @@ window#waybar {
 #workspaces button {
   all: initial;
   color: @base;
+  background-color: transparent;
   padding: 0 6px;
   margin: 0 1.5px;
   min-width: 9px;
@@ -42,15 +43,16 @@ window#waybar {
 }
 
 #workspaces button:hover {
-    color: @blue;
-    box-shadow: none;
-    text-shadow: none;
-    border: 0px;
-    background: none;
+  color: @base;
+  background-color: @blue;
+  border-radius: 4px;
+  box-shadow: none;
+  text-shadow: none;
+  border: none;
 }
 
 #workspaces button:hover * {
-    color: @blue;
+  color: @base;
 }
 
 .modules-left {
