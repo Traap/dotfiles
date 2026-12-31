@@ -183,15 +183,14 @@ if  [[ $# -eq 1 ]]; then
       tmux new-session -s "$SESSION" -c "$WORKDIR" -n 'Coder' -d
       tmux send-keys   -t "$SESSION":1 \
         'nvim \
-          hyprland.conf \
-          config/animations.conf \
-          config/autostart.conf \
-          config/bindings.conf \
-          config/envs.conf \
-          config/input.conf \
-          config/monitors.conf \
-          config/windowrules.conf \
-          config/workspacerules.conf\
+          hyprland.lua \
+          autostart.lua \
+          bindings.lua \
+          envs.lua \
+          input.lua \
+          looknfeel.lua \
+          windowrules.lua \
+          workspacerules.lua\
         ' Enter
       tmux select-window -t "$SESSION":1
       ;;

@@ -20,6 +20,13 @@ local function bind_dispatch(keys, description, ...)
   end
 end
 
+-- Keep the number row on the global desktop IDs, even when those desktops
+-- are split across monitors.
+for workspace = 1, 10 do
+  local key = "SUPER + code:" .. tostring(workspace + 9)
+  bind(key, "Switch to workspace " .. workspace, o.workspaces.focus(workspace))
+end
+
 -- Foot paints an opaque background when the client is told it is fullscreen.
 -- Cover the screen in Hyprland and leave the client windowed so alpha stays.
 local function bind_opacity(keys, description)

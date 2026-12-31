@@ -5,11 +5,36 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 
 -- Load Omarchy defaults alongside the personal startup services.
 require("default.hypr.helpers")
+-- Omarchy's layout and appearance modules call o.tiny() in regular sessions too.
+require("default.hypr.tiny")
 local require_optional = require("default.hypr.require_optional")
 
--- Omarchy detects connected displays. Keep workspace IDs 1-10 global so
--- personal bindings and workspace app launches work from any monitor.
+-- Omarchy detects connected displays. Keep workspace IDs 1-10 global; personal
+-- workspace rules put all ten on one monitor or split them 1-5 and 6-10.
+omarchy_monitor_panel_settings = false
 require("default.hypr.monitors")
+
+-- This Ultragear exposes the same EDID on both DP inputs. Keep its known-good
+-- single-display mode on DP-4; a distinct second display remains auto-detected.
+local detected_monitors = hl.get_monitors()
+if type(detected_monitors) == "table" and getmetatable(detected_monitors) == nil then
+  local ultragear_outputs = {}
+  for _, monitor in ipairs(detected_monitors) do
+    if monitor.description == "LG Electronics LG ULTRAGEAR+ 509RMKUMK605" then
+      ultragear_outputs[#ultragear_outputs + 1] = monitor.name
+    end
+  end
+
+  if #ultragear_outputs > 1 then
+    hl.monitor({
+      output = "DP-4",
+      mode = "5120x2160@165",
+      position = "0x0",
+      scale = 1,
+    })
+    hl.monitor({ output = "DP-2", disabled = true })
+  end
+end
 
 -- Stock tiling bindings use this global-workspace adapter.
 --
@@ -86,7 +111,14 @@ end
 o.workspaces = {
   identities = monitor_identities,
   focus = function(workspace)
-    return hl.dsp.focus({ workspace = tostring(workspace) })
+    return function()
+      local target = hl.get_workspace(tostring(workspace))
+      local monitor = target and target.monitor
+      if monitor and not monitor.focused then
+        hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
+      end
+      hl.dispatch(hl.dsp.focus({ workspace = tostring(workspace) }))
+    end
   end,
   move_window = function(workspace, follow)
     return hl.dsp.window.move({
